@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SHIVA OTP Login</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.1.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.1.0/firebase-auth-compat.js"></script>
+</head>
+<body class="bg-gray-900 text-white flex items-center justify-center h-screen">
+
+    <div class="bg-gray-800 p-8 rounded-2xl shadow-2xl w-96 border border-gray-700">
+        <h2 class="text-2xl font-bold mb-6 text-center text-blue-400">Register with Phone</h2>
+
+        <div id="phone-box">
+            <input type="text" id="phone" placeholder="+91 00000 00000" 
+                class="w-full p-3 mb-4 bg-gray-700 rounded-lg outline-none focus:ring-2 focus:ring-blue-500">
+            
+            <div id="recaptcha-container" class="mb-4"></div>
+
+            <button onclick="sendOTP()" class="w-full bg-blue-600 hover:bg-blue-700 p-3 rounded-lg font-bold transition">
+                Send OTP 📩
+            </button>
+        </div>
+
+        <div id="otp-box" class="hidden">
+            <p class="text-sm text-gray-400 mb-2">OTP bheja gaya hai...</p>
+            <input type="text" id="otp" placeholder="Enter 6-digit OTP" 
+                class="w-full p-3 mb-4 bg-gray-700 rounded-lg outline-none focus:ring-2 focus:ring-green-500 text-center tracking-widest text-xl">
+            
+            <button onclick="verifyOTP()" class="w-full bg-green-600 hover:bg-green-700 p-3 rounded-lg font-bold transition">
+                Verify & Register ✅
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // --- YOUR FIREBASE CONFIG ---
+        const firebaseConfig = {
+            apiKey: "AIzaSyBpblpOmOzdCj4dqfOJ8GAe0kGjrfLYAyo",
+            authDomain: "turnament-eee1a.firebaseapp.com",
+            databaseURL: "https://turnament-eee1a-default-rtdb.firebaseio.com",
+            projectId: "turnament-eee1a",
+            storageBucket: "turnament-eee1a.firebasestorage.app",
+            messagingSenderId: "571387988655",
+            appId: "1:571387988655:web:5895b0cc99565438f4e25a",
+            measurementId: "G-9CV8SPFX4F"
+        };
+
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+
+        // 1. Recaptcha Setup
+        window.recaptchaVerifier = new firebase.auth.RecaptchaVerifier('recaptcha-container', {
+            'size': 'normal' // Aap ise 'invisible' bhi kar sakte hain
+        });
+
+        let confirmationResult;
+
+        // 2. Send OTP Function
+        function sendOTP() {
+            const phoneNumber = document.getElementById('phone').value;
+            const appVerifier = window.recaptchaVerifier;
+
+            auth.signInWithPhoneNumber(phoneNumber, appVerifier)
+                .then((result) => {
+                    confirmationResult = result;
+                    document.getElementById('phone-box').classList.add('hidden');
+                    document.getElementById('otp-box').classList.remove('hidden');
+                    alert("OTP sent to your number!");
+                }).catch((error) => {
+                    alert("Error: " + error.message);
+                });
+        }
+
+        // 3. Verify OTP Function
+        function verifyOTP() {
+            const code = document.getElementById('otp').value;
+            confirmationResult.confirm(code)
+                .then((result) => {
+                    const user = result.user;
+                    alert("Success! Registered with UID: " + user.uid);
+                    // Yahan se aap user ko dashboard par bhej sakte hain
+                    window.location.href = "dashboard.html";
+                }).catch((error) => {
+                    alert("Wrong OTP! Try again.");
+                });
+        }
+    </script>
+</body>
+</html>
